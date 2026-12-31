@@ -41,14 +41,16 @@ model = GNM("crambin C-alpha network", atoms)
       - Plots the cross-correlation matrix with CairoMakie and returns `(correlation, figure)`.
    8. `generate_cross_correlation(name, atoms; ...)`
       - Builds and plots the GNM cross-correlation for already-loaded atoms and returns its matrix, figure, and model.
-   9. `plot_mode_shape(input, mode=1; show_hinges=false, hinge_threshold=0.5, show_zero=true, labels=nothing, savepath=nothing)`
-      - Plots one slow GNM mode shape, optionally marking hinge nodes with red stars and drawing the zero reference line.
+   9. `plot_mode_shape(input, mode=1; show_hinges=false, hinge_threshold=0.5, show_zero=true, labels=nothing, label_step=1, savepath=nothing)`
+      - Plots one slow GNM mode shape, optionally marking hinge nodes with red stars and drawing the zero reference line. `label_step` controls x-axis label density.
   10. `square_fluctuation(input, mode=1)`
       - Returns mean-square fluctuations for one slow mode: `eigenvector[i]^2 / eigenvalue`.
-  11. `plot_square_fluctuation(input, mode=1; show_hinges=false, hinge_threshold=0.5, labels=nothing, savepath=nothing)`
-      - Plots per-node square fluctuations and optionally marks hinges with red circles.
+  11. `plot_square_fluctuation(input, mode=1; show_hinges=false, hinge_threshold=0.5, labels=nothing, label_step=1, savepath=nothing)`
+      - Plots per-node square fluctuations and optionally marks hinges with red circles. `label_step` controls x-axis label density.
   12. `plot_protein_mode(model, mode=1; displacement=5.0, positive_color=:tomato, negative_color=:royalblue, show_original=true, savepath=nothing)`
       - Generates a 3D protein-chain plot with bold segments partitioned by eigenvector sign and moved apart along the structure's principal axis.
+  13. `predicted_bfactors(input; m=nothing, scale=8π^2 / 3)`
+     - Converts the diagonal of the GNM covariance into per-node B-factor predictions. `scale` can be fitted to experimental values.
 
 ## ANM utilities
 

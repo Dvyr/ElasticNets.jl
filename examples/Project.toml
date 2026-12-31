@@ -1,9 +1,11 @@
 [deps]
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+ElasticNets = "a85e6ade-7768-4400-b0be-93b9b533abf6"
 LazyArtifacts = "4af54fe1-eca0-43a8-85a7-787d91b784e3"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 OpenBabel = "2a3b4ccc-5517-4f81-8dec-e98b499b9516"
 PDBTools = "e29189f1-7114-4dbd-93d0-c5673a921a58"
-ElasticNets = "a85e6ade-7768-4400-b0be-93b9b533abf6"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 
 [sources]
 ElasticNets = {path = ".."}

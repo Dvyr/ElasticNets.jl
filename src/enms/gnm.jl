@@ -186,6 +186,35 @@ compute_covariance(model::GNM; m::Union{Integer,Nothing}=nothing) =
     compute_covariance(model.kirchhoff; m=m)
 
 """
+    predicted_bfactors(K; m=nothing, scale=8π^2 / 3)
+    predicted_bfactors(model::GNM; m=nothing, scale=8π^2 / 3)
+
+Predict per-node B-factors from the diagonal of the GNM covariance:
+
+`B[i] = scale * covariance[i, i]`.
+
+With `m=nothing`, all available nonzero modes contribute. Otherwise, the first
+`m` slowest nonzero modes are used. The default scale converts isotropic
+mean-square displacement to a B-factor for unit covariance units. A fitted
+scale can absorb the spring constant, temperature, and coordinate conventions.
+"""
+function predicted_bfactors(
+    K::AbstractMatrix{<:Real};
+    m::Union{Integer,Nothing}=nothing,
+    scale::Real=8π^2 / 3,
+)
+    scale >= 0 || throw(ArgumentError("scale must be >= 0"))
+    isfinite(scale) || throw(ArgumentError("scale must be finite"))
+    return Float64(scale) .* diag(Matrix(compute_covariance(K; m=m)))
+end
+
+predicted_bfactors(
+    model::GNM;
+    m::Union{Integer,Nothing}=nothing,
+    scale::Real=8π^2 / 3,
+) = predicted_bfactors(model.kirchhoff; m=m, scale=scale)
+
+"""
     compute_hinge_sites(K; modes=nothing, threshold=0.5)
     compute_hinge_sites(model::GNM; modes=nothing, threshold=0.5)
 
@@ -376,13 +405,16 @@ end
 """
     plot_mode_shape(input, mode=1; show_hinges=false,
                     hinge_threshold=0.5, show_zero=true,
-                    labels=nothing, title=nothing, savepath=nothing)
+                    labels=nothing, label_step=1,
+                    title=nothing, savepath=nothing)
 
 Plot a single GNM mode shape. `input` may be a Kirchhoff matrix or a `GNM`.
 `mode` is 1-based among the nonzero (slow) modes.
 
 When `show_hinges=true`, nodes identified for the selected mode are marked
 with red stars. `show_zero=true` draws a horizontal line at zero.
+`label_step` controls the x-axis label interval; for example, `label_step=5`
+shows every fifth label.
 
 Returns `(shape, figure)`, where `shape` is the selected eigenvector.
 """
@@ -393,9 +425,12 @@ function plot_mode_shape(
     hinge_threshold::Real=0.5,
     show_zero::Bool=true,
     labels=nothing,
+    label_step::Integer=1,
     title=nothing,
     savepath=nothing,
 )
+    label_step > 0 ||
+        throw(ArgumentError("label_step must be greater than zero"))
     K = input isa GNM ? input.kirchhoff : input
     eigenvalues, eigenvectors = compute_gnm_modes(K)
     scale = max(1.0, maximum(abs, eigenvalues))
@@ -418,6 +453,9 @@ function plot_mode_shape(
         labels = string.(labels)
     end
 
+    tick_indices = 1:label_step:n
+    tick_labels = labels[tick_indices]
+
     plot_title = isnothing(title) ?
                  "GNM mode shape $mode (λ=$(round(eigenvalues[selected_column]; sigdigits=6)))" :
                  title
@@ -428,7 +466,7 @@ function plot_mode_shape(
         title=plot_title,
         xlabel="Node",
         ylabel="Eigenvector component",
-        xticks=(1:n, labels),
+        xticks=(tick_indices, tick_labels),
     )
     lines!(axis, 1:n, shape; color=:steelblue, linewidth=2)
     scatter!(axis, 1:n, shape; color=:steelblue, markersize=8)
@@ -491,13 +529,14 @@ square_fluctuation(model::GNM, mode::Integer=1) =
 
 """
     plot_square_fluctuation(input, mode=1; show_hinges=false,
-                            hinge_threshold=0.5, labels=nothing,
+                            hinge_threshold=0.5, labels=nothing, label_step=1,
                             title=nothing, savepath=nothing)
 
 Plot mean-square fluctuations for one slow GNM mode.
 
 When `show_hinges=true`, hinge nodes are marked with red circles.
 For mode k, the contribution is `eigenvector[i, k]^2 / eigenvalue[k]`.
+`label_step` controls the x-axis label interval.
 The function returns `(fluctuation, figure)`.
 """
 function plot_square_fluctuation(
@@ -506,9 +545,12 @@ function plot_square_fluctuation(
     show_hinges::Bool=false,
     hinge_threshold::Real=0.5,
     labels=nothing,
+    label_step::Integer=1,
     title=nothing,
     savepath=nothing,
 )
+    label_step > 0 ||
+        throw(ArgumentError("label_step must be greater than zero"))
     K = input isa GNM ? input.kirchhoff : input
     fluctuation = square_fluctuation(K, mode)
     n = length(fluctuation)
@@ -520,6 +562,8 @@ function plot_square_fluctuation(
             throw(ArgumentError("labels length must equal the fluctuation size"))
         labels = string.(labels)
     end
+    tick_indices = 1:label_step:n
+    tick_labels = labels[tick_indices]
 
     eigenvalues, = compute_gnm_modes(K)
     scale = max(1.0, maximum(abs, eigenvalues))
@@ -536,7 +580,7 @@ function plot_square_fluctuation(
         title=plot_title,
         xlabel="Node",
         ylabel="Square fluctuation",
-        xticks=(1:n, labels),
+        xticks=(tick_indices, tick_labels),
     )
     lines!(axis, 1:n, fluctuation; color=:steelblue, linewidth=2)
     scatter!(axis, 1:n, fluctuation; color=:steelblue, markersize=8)
