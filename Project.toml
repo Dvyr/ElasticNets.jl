@@ -1,14 +1,26 @@
-name = "ProtReader"
+name = "ElasticNets"
 uuid = "a85e6ade-7768-4400-b0be-93b9b533abf6"
-authors = ["Mariusz Milik"]
 version = "0.1.0"
+authors = ["Mariusz Milik"]
+
+[deps]
+CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+PDBTools = "e29189f1-7114-4dbd-93d0-c5673a921a58"
 
 [compat]
+Aqua = "0.8"
+CairoMakie = "0.15"
+LinearAlgebra = "1"
+PDBTools = "4.5.1"
+Revise = "3"
+Test = "1"
 julia = "1.13"
 
 [extras]
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+Revise = "295af30f-e4ad-537b-8983-00126c2a3abe"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Aqua", "Test"]
+test = ["Aqua", "Revise", "Test"]

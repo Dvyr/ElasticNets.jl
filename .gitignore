@@ -1,1 +1,31 @@
-/Manifest*.toml
+# Julia environment resolution is local for this package.
+Manifest*.toml
+
+# Generated or local Julia package artifacts.
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+/deps/deps.jl
+/deps/build.log
+/docs/build/
+/build/
+/LocalPreferences.toml
+/.CondaPkg/
+
+# Editor and IDE state.
+/.vscode/
+/.idea/
+*.code-workspace
+
+# OS files.
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local configuration and credentials.
+.env
+.env.*
+!.env.example
+
+# Local reference documents that are not package assets.
+/doc/*.pdf
